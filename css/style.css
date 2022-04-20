@@ -1,0 +1,61 @@
+/* default styling. Nothing to do with freexing first row and column */
+.highlight {
+    background-color: #f7f7f9;
+}
+.bg-gray-1 {
+    background-color: #f1f1f1;
+}
+
+.search-muestra {
+    display: block;
+    width: 100%;
+    height: calc(1.5em + 0.75rem + 2px);
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+}
+.vue-input-wrapper{
+    /*position: absolute;*/
+    padding-top: 201px;
+    padding-bottom: 52px;
+    z-index: 1;
+}
+.parallax {
+  /* The image used */
+  background-image: url("/sites/herbario.uazuay.edu.ec/files/public/uazuay-herbario-banner-oficial-2022.webp");
+  /* Set a specific height */
+  min-height: 500px; 
+  /* Create the parallax scrolling effect */
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  width: 99.58vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50.2vw;
+    margin-right: -50vw;
+    display: block;
+    /*height: 1278px;*/
+    overflow: auto;
+}
+.list-muestras>ul{
+    background-color: rgba(255, 255, 255, 0.88);
+    padding-top: 10px;
+    padding-bottom: 1px;
+}
+.title-muestra{
+    color: #007bff;
+}

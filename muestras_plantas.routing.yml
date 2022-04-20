@@ -1,0 +1,15 @@
+muestras_plantas.listado:
+  path: '/home'
+  defaults:
+    _title: 'Example'
+    _controller: '\Drupal\muestras_plantas\Controller\MuestrasController::listMuestras'
+  requirements:
+    _access: 'TRUE'
+    
+muestras_plantas.detalle:
+  path: '/muestras/{name}'
+  defaults:
+    _title: 'Buscador detalle - Herbario Azuay'
+    _controller: '\Drupal\muestras_plantas\Controller\MuestrasDetalleController::getList'
+  requirements:
+    _access: 'TRUE'

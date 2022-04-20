@@ -1,0 +1,195 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Muestras plantas module.
+ *
+ * @DCG
+ * This file is no longer required in Drupal 8.
+ * @see https://www.drupal.org/node/2217931
+ */
+function muestras_plantas_theme($existing, $type, $theme, $path) {
+
+ return [
+    'muestra' => [
+      'variables' => ['test_var' => NULL],
+    ],
+    'muestra_detalle' => [
+      'variables' => ['titulo' => '','mue_id' => '','mue_fecha_determinacion' => '','mue_fecha_coleccion' => '',
+                      'mue_numero_coleccion' => '','colector' => '','mue_lugar_especifico' => '','mue_latitud' => '',
+                      'mue_longitud' => '','mue_estado_registro' => '','mue_altitud' => '','mue_observaciones' => '',
+                      'gen_nombre' => '','fam_nombre' => '','gru_nombre' => '','esp_nombre' => '',
+                      'esp_determinador' => '','ame_amenaza' => '','ubicacion' => '','generoespecie' => '',
+                      'gen_nombre' => '','usos' => '','comun' => '','mue_fotos' => []],
+    ]
+  ];
+  
+}
+function muestras_plantas_reponse($url, $method = 'GET', $params = array()) {
+
+        $methods = [
+          'POST',
+          'GET',
+          'PUT',
+          'DELETE'
+        ];
+        $result = array();
+
+        try {
+          if (empty($url)) {
+            throw new Exception("Invalid url");
+          }
+          if (in_array(strtoupper($method), $methods) === FALSE) {
+            throw new Exception("Invalid method");
+          }
+          else {
+            // will need a request call for GET, POST, PUT
+            switch (strtoupper($method)) {
+              case 'GET':
+              case 'POST':
+              case 'PUT':
+              case 'DELETE':
+                if (function_exists('my_module_call_request')) {
+
+                  $result = my_module_call_request($url, $method, $params);
+                }
+                break;
+              default:
+                throw new Exception("Invalid method");
+                break;
+            }
+          }
+        }
+        catch (Exception $e) {
+          echo $e->getMessage();
+        }
+
+        return $result;
+      }
+
+      function my_module_call_request($requesturl, $method, $params = array()) {
+    
+        // request url
+        $url = $requesturl;
+
+        try {
+
+          // initialized curl
+          $ch = curl_init();
+
+          // set header for curl request
+          $headers = array(
+            "Cache-Control: no-cache",
+            "Pragma: no-cache"
+          );
+
+          // set required setting with curl configuration
+          curl_setopt($ch, CURLOPT_URL, $url);
+          curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+          curl_setopt($ch, CURLOPT_FRESH_CONNECT, TRUE);
+          curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+          curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
+          curl_setopt($ch, CURLOPT_FORBID_REUSE, 1);
+
+          // pass the additional values
+          curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
+
+          // close the curl connection
+          $result = curl_exec($ch);
+
+          if ($result === false) {
+            $result = curl_error($ch);
+          }
+
+          curl_close($ch);
+
+          return $result;
+
+        }
+        catch (Exception $e) {
+          echo $e->getMessage();
+        }
+      }
+
+function muestras_plantas_page_attachments(array &$page) {
+  $route = \Drupal::routeMatch()->getRouteObject();
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  
+  //echo("<pre>");
+  //print_r($route_name);
+  //echo("<pre>");
+  
+
+  $description = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'description',
+          'content' => 'El Herbario Azuay ubicado en la ciudad de Cuenca, provincia del Azuay cuenta con alrededor de 13000 colecciones de aproximadamente 3500 especies de plantas de la flora regional del Ecuador, las cuales pertenecen a 255 familias vegetales',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$description , 'description'];
+  $ogtitle = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'og:title',
+          'content' => 'Herbario Azuay - Universidad del Azuay',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogtitle , 'ogtitle'];
+  $ogdescription = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'og:description',
+          'content' => 'El Herbario Azuay ubicado en la ciudad de Cuenca, provincia del Azuay cuenta con alrededor de 13000 colecciones de aproximadamente 3500 especies de plantas de la flora regional del Ecuador, las cuales pertenecen a 255 familias vegetales',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogdescription , 'ogdescription'];
+  /*$ogurl = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'og:url',
+          'content' => 'Herbario Azuay - Universidad del Azuay',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogurl , 'ogurl'];*/
+  $oglocality = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'og:locality',
+          'content' => 'Cuenca',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$oglocality , 'oglocality'];
+  $ogregion = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'og:region',
+          'content' => 'Azuay',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogregion , 'ogregion'];
+  $ogcountry_name = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'og:region',
+          'content' => 'Ecuador',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogcountry_name , 'ogcountry_name'];
+  $ogtwitter_card = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'twitter:card',
+          'content' => 'summary',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogtwitter_card , 'ogtwitter_card'];
+  $ogtwitter_desc = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'twitter:description',
+          'content' => 'El Herbario Azuay ubicado en la ciudad de Cuenca, provincia del Azuay cuenta con alrededor de 13000 colecciones de aproximadamente 3500 especies de plantas de la flora regional del Ecuador, las cuales pertenecen a 255 familias vegetales',
+        ],
+      ];
+  $page['#attached']['html_head'][] = [$ogtwitter_desc , 'ogtwitter_desc'];    
+}

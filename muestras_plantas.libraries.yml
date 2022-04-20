@@ -1,0 +1,15 @@
+styles:
+  css:
+    theme:
+      css/style.css: {}
+vue:
+  js:
+    'https://cdn.jsdelivr.net/npm/vue/dist/vue.js': {type: external}
+    'https://cdnjs.cloudflare.com/ajax/libs/vue-paginate/3.6.0/vue-paginate.js': {type: external}
+    js/index.js: {}
+detalle:
+  js:
+    js/tabs.js: {}
+  dependencies:
+    - core/jquery
+    - core/jquery.ui.effects.core
