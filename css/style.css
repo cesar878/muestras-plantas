@@ -5,7 +5,14 @@
 .bg-gray-1 {
     background-color: #f1f1f1;
 }
-
+.teaser-img:hover {
+  opacity: 0.6;
+  -webkit-transition: opacity .3s ease-in-out;
+  -moz-transition: opacity .3s ease-in-out;
+  -ms-transition: opacity .3s ease-in-out;
+  -o-transition: opacity .3s ease-in-out;
+  transition: opacity .3s ease-in-out;
+}
 .search-muestra {
     display: block;
     width: 100%;
