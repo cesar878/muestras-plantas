@@ -3,8 +3,11 @@
 <div id="app">
    <div class="parallax">
       <div class="container vue-input-wrapper">
-         <input type="search" v-model="nombre" v-on:keyup.enter="buscarMuestra" placeholder="Búsqueda por género, especie, familia, nombre común" class="form-control shadow">
+      <div class="form-control d-flex">
+         <input type="search" v-model="nombre" v-on:keyup.enter="buscarMuestra" placeholder="Búsqueda por género, especie, familia, nombre común" class="w-100 search-input"><button v-on:click="buscarMuestra" type="submit">Search</button>
       </div>
+      </div>
+      <div v-if='muestras'>
       <div class="container">
          <div class="row">
             <div class="list-muestras col-12">
@@ -72,5 +75,6 @@
             </div>
          </div>
       </div>
+   </div>
    </div>
 </div>
