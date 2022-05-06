@@ -58,10 +58,11 @@
     /*height: 1278px;*/
     overflow: auto;
 }
-.list-muestras>ul{
+.list-muestras{
     background-color: rgba(255, 255, 255, 0.88);
     padding-top: 10px;
     padding-bottom: 1px;
+    border-radius: 0.25rem!important;
 }
 .title-muestra{
     color: #007bff;
