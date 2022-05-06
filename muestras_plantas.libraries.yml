@@ -5,7 +5,7 @@ styles:
 vue:
   js:
     'https://cdn.jsdelivr.net/npm/vue/dist/vue.js': {type: external}
-    'https://cdnjs.cloudflare.com/ajax/libs/vue-paginate/3.6.0/vue-paginate.js': {type: external}
+    'https://unpkg.com/axios/dist/axios.min.js': {type: external}
     js/index.js: {}
 detalle:
   js:
