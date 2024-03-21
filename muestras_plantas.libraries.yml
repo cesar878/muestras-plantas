@@ -13,3 +13,6 @@ detalle:
   dependencies:
     - core/jquery
     - core/jquery.ui.effects.core
+maps:
+  js:
+    'https://maps.googleapis.com/maps/api/js?key=AIzaSyA3ChAvISSx1hRZ9wNyR7yjKVPt_2GI20o&callback=initMap': {type: external}
