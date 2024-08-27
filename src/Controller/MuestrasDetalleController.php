@@ -65,7 +65,7 @@ class MuestrasDetalleController extends ControllerBase
         return [
             '#theme' => 'muestra_detalle',
             //'#title' => $this->t(' @muestraid', array('@muestraid' => $name)),
-            '#title' => $gen_nombre." ".$esp_nombre." ".$esp_determinador,
+            '#title' => $gen_nombre." ".$esp_nombre." ".$esp_determinador." | ".$mue_comun,
             '#mue_id' => $mue_id,
             '#mue_fecha_determinacion' => $mue_fecha_determinacion,
             '#mue_fecha_coleccion' => $mue_fecha_coleccion,
