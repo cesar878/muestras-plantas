@@ -4,7 +4,7 @@
    <div class="parallax">
       <div class="container vue-input-wrapper">
       <div class="form-control d-flex">
-         <input type="search" v-model="nombre" v-on:keyup.enter="buscarMuestra" placeholder="Búsqueda por género, especie, familia, nombre común" class="w-100 search-input"><button v-on:click="buscarMuestra" type="submit">Search</button>
+         <input type="search" v-model="nombre" @keyup="buscarMuestra" placeholder="Búsqueda por género, especie, familia, nombre común" class="w-100 search-input"><button v-on:click="buscarMuestra" type="submit">Search</button>
       </div>
       </div>
       <div v-if='muestras'>
