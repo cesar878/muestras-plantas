@@ -257,10 +257,6 @@ function muestras_plantas_page_attachments_alter(array &$attachments) {
 
   // ── Tags fijos del Herbario (identidad, ubicación, contacto) ──────────────
   $attachments['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:site_name', 'content' => 'Herbario Azuay']],
-    'og:site_name',
-  ];
-  $attachments['#attached']['html_head'][] = [
     ['#tag' => 'meta', '#attributes' => ['property' => 'place:location:latitude', 'content' => '-2.9190715']],
     'place:location:latitude',
   ];
