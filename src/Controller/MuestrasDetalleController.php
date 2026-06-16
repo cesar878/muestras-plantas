@@ -99,7 +99,7 @@ class MuestrasDetalleController extends ControllerBase
 
         if (!empty($related)) {
             shuffle($related);
-            $related = array_slice($related, 0, 3);
+            $related = array_slice($related, 0, 4);
         }
 
         return $related;
