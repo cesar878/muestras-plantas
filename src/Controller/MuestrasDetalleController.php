@@ -8,6 +8,7 @@ use Drupal\Core\Url;
 use Drupal\Core\Routing;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Class MuestrasDetalleController.
@@ -23,8 +24,42 @@ class MuestrasDetalleController extends ControllerBase
    
     
 
+    public function generateSlug($gen_nombre, $esp_nombre, $fam_nombre = '')
+    {
+        if (!$gen_nombre || strpos($gen_nombre, 'NA') !== false) {
+            $name = trim($fam_nombre);
+        } else {
+            $name = $gen_nombre;
+            if ($esp_nombre && strpos($esp_nombre, 'NA') === false) {
+                $name .= ' ' . $esp_nombre;
+            }
+        }
+        $name = mb_strtolower(trim($name));
+        $name = preg_replace('/[^a-z0-9\s]/u', '', $name);
+        $name = preg_replace('/\s+/', '-', $name);
+        return trim($name, '-') ?: 'muestra';
+    }
+
+    public function redirectToSlug($name)
+    {
+        if (function_exists('muestras_plantas_reponse')) {
+            $response = muestras_plantas_reponse('https://herbario-admin.uazuay.edu.ec/api/muestras/detalle/?muestra_id=' . $name, 'GET');
+            if ($response) {
+                $result = json_decode($response);
+                if (!empty($result->data[0])) {
+                    $slug = $this->generateSlug($result->data[0]->gen_nombre, $result->data[0]->esp_nombre, $result->data[0]->fam_nombre);
+                    return new RedirectResponse('/muestras/' . $slug . '-' . $name, 301);
+                }
+            }
+        }
+        return new RedirectResponse('/muestras/muestra-' . $name, 302);
+    }
+
     public function getList($name)
     {
+        preg_match('/-(\d+)$/', $name, $matches);
+        $name = $matches[1] ?? $name;
+
         $data = array();
         $response = $data = $result = null;
 

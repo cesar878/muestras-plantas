@@ -10,6 +10,20 @@ muestras_plantas.detalle:
   path: '/muestras/{name}'
   defaults:
     _title: 'Buscador detalle - Herbario Azuay'
+    _controller: '\Drupal\muestras_plantas\Controller\MuestrasDetalleController::redirectToSlug'
+  requirements:
+    _access: 'TRUE'
+    name: '\d+'
+  options:
+    no_cache: TRUE
+
+muestras_plantas.detalle_slug:
+  path: '/muestras/{mue_slug}'
+  defaults:
+    _title: 'Buscador detalle - Herbario Azuay'
     _controller: '\Drupal\muestras_plantas\Controller\MuestrasDetalleController::getList'
   requirements:
     _access: 'TRUE'
+    mue_slug: '[a-z0-9\-]+\-\d+'
+  options:
+    no_cache: TRUE
