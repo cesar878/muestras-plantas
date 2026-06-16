@@ -255,6 +255,48 @@ function muestras_plantas_page_attachments_alter(array &$attachments) {
     'canonical',
   ];
 
+  // ── Tags fijos del Herbario (identidad, ubicación, contacto) ──────────────
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:site_name', 'content' => 'Herbario Azuay']],
+    'og:site_name',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'place:location:latitude', 'content' => '-2.9190715']],
+    'place:location:latitude',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'place:location:longitude', 'content' => '-79.0005447']],
+    'place:location:longitude',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:street_address', 'content' => 'Ave 24 de Mayo 7-77 y Hernán Malo']],
+    'og:street_address',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:locality', 'content' => 'Cuenca']],
+    'og:locality',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:region', 'content' => 'Azuay']],
+    'og:region',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:postal_code', 'content' => '010204']],
+    'og:postal_code',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:country_name', 'content' => 'Ecuador']],
+    'og:country_name',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:email', 'content' => 'herbario@uazuay.edu.ec']],
+    'og:email',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:phone_number', 'content' => '4091000']],
+    'og:phone_number',
+  ];
+
   // Pasar el título dinámico a preprocess_html sin repetir la llamada a la API.
   $title_cache = &drupal_static('muestras_plantas_dynamic_title');
   $title_cache = $page_title;
