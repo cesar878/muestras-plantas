@@ -55,10 +55,10 @@ class MuestrasDetalleController extends ControllerBase
         return new RedirectResponse('/muestras/muestra-' . $name, 302);
     }
 
-    public function getList($name)
+    public function getList($mue_slug)
     {
-        preg_match('/-(\d+)$/', $name, $matches);
-        $name = $matches[1] ?? $name;
+        preg_match('/-(\d+)$/', $mue_slug, $matches);
+        $name = $matches[1] ?? $mue_slug;
 
         $data = array();
         $response = $data = $result = null;
