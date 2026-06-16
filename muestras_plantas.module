@@ -111,187 +111,159 @@ function muestras_plantas_reponse($url, $method = 'GET', $params = array()) {
         }
       }
 
-function muestras_plantas_page_attachments(array &$page) {
-  $route_name = \Drupal::routeMatch()->getRouteName();
-  $base_url = \Drupal::request()->getSchemeAndHttpHost();
-
-  // ── Rama dinámica: ficha individual de muestra ────────────────────────────
-  if ($route_name === 'muestras_plantas.detalle_slug') {
-    $mue_slug = \Drupal::routeMatch()->getParameter('mue_slug');
-    preg_match('/-(\d+)$/', $mue_slug, $slug_matches);
-    $mue_id = $slug_matches[1] ?? null;
-
-    if ($mue_id && function_exists('muestras_plantas_reponse')) {
-      $api_response = muestras_plantas_reponse(
-        'https://herbario-admin.uazuay.edu.ec/api/muestras/detalle/?muestra_id=' . $mue_id,
-        'GET'
-      );
-
-      if ($api_response) {
-        $api_result = json_decode($api_response);
-
-        if (!empty($api_result->data[0])) {
-          $d = $api_result->data[0];
-
-          // Nombre científico sin fragmentos "NA"
-          $name_parts = array_filter(
-            [
-              isset($d->gen_nombre) ? $d->gen_nombre : '',
-              isset($d->esp_nombre) ? $d->esp_nombre : '',
-              isset($d->esp_determinador) ? $d->esp_determinador : '',
-            ],
-            function ($v) { return $v !== '' && strpos($v, 'NA') === false; }
-          );
-          $scientific_name = implode(' ', $name_parts);
-          if (empty($scientific_name)) {
-            $scientific_name = isset($d->fam_nombre) ? $d->fam_nombre : 'Muestra';
-          }
-
-          $fam_nombre    = isset($d->fam_nombre) ? $d->fam_nombre : '';
-          $lugar         = isset($d->mue_lugar_especifico) ? $d->mue_lugar_especifico : '';
-          $altitud       = isset($d->mue_altitud) ? $d->mue_altitud : '';
-          $canonical_url = $base_url . '/muestras/' . $mue_slug;
-
-          // Título de página y og:title
-          $page_title  = $scientific_name . ($fam_nombre ? ' | Familia ' . $fam_nombre : '') . ' | Herbario Azuay';
-          $og_title    = $scientific_name . ' — Herbario Azuay';
-
-          // Meta description
-          $desc_parts = ['Muestra herbario #' . $mue_id . ': ' . $scientific_name];
-          if ($lugar) {
-            $desc_parts[] = 'colectada en ' . $lugar;
-          }
-          if ($altitud) {
-            $desc_parts[] = 'altitud ' . $altitud . ' msnm';
-          }
-          $meta_desc = implode(', ', $desc_parts) . ($fam_nombre ? '. Familia ' . $fam_nombre . '.' : '.');
-
-          // Primera foto
-          $og_image = '';
-          if (!empty($d->mue_fotos)) {
-            $fotos = explode(',', $d->mue_fotos);
-            $og_image = trim($fotos[0]);
-          }
-
-          // --- Emitir tags dinámicos ---
-
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['name' => 'description', 'content' => $meta_desc]],
-            'description',
-          ];
-
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['property' => 'og:type', 'content' => 'article']],
-            'ogtype',
-          ];
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['property' => 'og:title', 'content' => $og_title]],
-            'ogtitle',
-          ];
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['property' => 'og:description', 'content' => $meta_desc]],
-            'ogdescription',
-          ];
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['property' => 'og:url', 'content' => $canonical_url]],
-            'ogurl',
-          ];
-
-          if ($og_image) {
-            $page['#attached']['html_head'][] = [
-              ['#tag' => 'meta', '#attributes' => ['property' => 'og:image', 'content' => $og_image]],
-              'ogimage',
-            ];
-            $page['#attached']['html_head'][] = [
-              ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:card', 'content' => 'summary_large_image']],
-              'ogtwitter_card',
-            ];
-            $page['#attached']['html_head'][] = [
-              ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:image', 'content' => $og_image]],
-              'twitter_image',
-            ];
-          }
-          else {
-            $page['#attached']['html_head'][] = [
-              ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:card', 'content' => 'summary']],
-              'ogtwitter_card',
-            ];
-          }
-
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:title', 'content' => $og_title]],
-            'ogtwitter_title',
-          ];
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:description', 'content' => $meta_desc]],
-            'ogtwitter_desc',
-          ];
-
-          // canonical
-          $page['#attached']['html_head'][] = [
-            [
-              '#tag' => 'link',
-              '#attributes' => ['rel' => 'canonical', 'href' => $canonical_url],
-            ],
-            'canonical',
-          ];
-
-          // Título <title> del navegador
-          $page['#attached']['html_head'][] = [
-            ['#tag' => 'title', '#value' => $page_title],
-            'page_title_tag',
-          ];
-
-          return;
-        }
-      }
-    }
-    // Si la API falla, continúa y emite los tags globales como fallback.
+function muestras_plantas_page_attachments_alter(array &$attachments) {
+  if (\Drupal::routeMatch()->getRouteName() !== 'muestras_plantas.detalle_slug') {
+    return;
   }
 
-  // ── Rama global: home y demás páginas (con errores corregidos) ────────────
-  $global_desc = 'El Herbario Azuay ubicado en la ciudad de Cuenca, provincia del Azuay cuenta con alrededor de 13000 colecciones de aproximadamente 3500 especies de plantas de la flora regional del Ecuador, las cuales pertenecen a 255 familias vegetales';
+  $base_url = \Drupal::request()->getSchemeAndHttpHost();
+  $mue_slug = \Drupal::routeMatch()->getParameter('mue_slug');
+  preg_match('/-(\d+)$/', $mue_slug, $slug_matches);
+  $mue_id = $slug_matches[1] ?? null;
 
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['name' => 'description', 'content' => $global_desc]],
+  if (!$mue_id || !function_exists('muestras_plantas_reponse')) {
+    return;
+  }
+
+  $api_response = muestras_plantas_reponse(
+    'https://herbario-admin.uazuay.edu.ec/api/muestras/detalle/?muestra_id=' . $mue_id,
+    'GET'
+  );
+
+  if (!$api_response) {
+    return;
+  }
+
+  $api_result = json_decode($api_response);
+
+  if (empty($api_result->data[0])) {
+    return;
+  }
+
+  $d = $api_result->data[0];
+
+  // Nombre científico sin fragmentos "NA"
+  $name_parts = array_filter(
+    [
+      isset($d->gen_nombre) ? $d->gen_nombre : '',
+      isset($d->esp_nombre) ? $d->esp_nombre : '',
+      isset($d->esp_determinador) ? $d->esp_determinador : '',
+    ],
+    function ($v) { return $v !== '' && strpos($v, 'NA') === false; }
+  );
+  $scientific_name = implode(' ', $name_parts);
+  if (empty($scientific_name)) {
+    $scientific_name = isset($d->fam_nombre) ? $d->fam_nombre : 'Muestra';
+  }
+
+  $fam_nombre    = isset($d->fam_nombre) ? $d->fam_nombre : '';
+  $lugar         = isset($d->mue_lugar_especifico) ? $d->mue_lugar_especifico : '';
+  $altitud       = isset($d->mue_altitud) ? $d->mue_altitud : '';
+  $canonical_url = $base_url . '/muestras/' . $mue_slug;
+  $page_title    = $scientific_name . ($fam_nombre ? ' | Familia ' . $fam_nombre : '') . ' | Herbario Azuay';
+  $og_title      = $scientific_name . ' — Herbario Azuay';
+
+  $desc_parts = ['Muestra herbario #' . $mue_id . ': ' . $scientific_name];
+  if ($lugar) {
+    $desc_parts[] = 'colectada en ' . $lugar;
+  }
+  if ($altitud) {
+    $desc_parts[] = 'altitud ' . $altitud . ' msnm';
+  }
+  $meta_desc = implode(', ', $desc_parts) . ($fam_nombre ? '. Familia ' . $fam_nombre . '.' : '.');
+
+  $og_image = '';
+  if (!empty($d->mue_fotos)) {
+    $fotos = explode(',', $d->mue_fotos);
+    $og_image = trim($fotos[0]);
+  }
+
+  // Eliminar cualquier tag previo que vayamos a sobreescribir (módulo Metatag u otros).
+  $keys_to_remove = [
+    'description',
+    'og:type', 'og:title', 'og:description', 'og:url', 'og:image',
+    'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image',
+    'canonical',
+    // Claves de versiones anteriores de este hook
+    'ogtype', 'ogtitle', 'ogdescription', 'ogurl', 'ogimage',
+    'ogtwitter_card', 'ogtwitter_title', 'ogtwitter_desc', 'twitter_image',
+    'page_title_tag',
+  ];
+
+  if (!empty($attachments['#attached']['html_head'])) {
+    foreach ($attachments['#attached']['html_head'] as $idx => $item) {
+      if (isset($item[1]) && in_array($item[1], $keys_to_remove, TRUE)) {
+        unset($attachments['#attached']['html_head'][$idx]);
+      }
+    }
+  }
+
+  // ── Emitir tags dinámicos (claves alineadas con el módulo Metatag) ─────────
+
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['name' => 'description', 'content' => $meta_desc]],
     'description',
   ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:type', 'content' => 'website']],
-    'ogtype',
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:type', 'content' => 'article']],
+    'og:type',
   ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:title', 'content' => 'Herbario Azuay - Universidad del Azuay']],
-    'ogtitle',
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:title', 'content' => $og_title]],
+    'og:title',
   ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:description', 'content' => $global_desc]],
-    'ogdescription',
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:description', 'content' => $meta_desc]],
+    'og:description',
   ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:locality', 'content' => 'Cuenca']],
-    'oglocality',
-  ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:region', 'content' => 'Azuay']],
-    'ogregion',
-  ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:card', 'content' => 'summary']],
-    'ogtwitter_card',
-  ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:title', 'content' => 'Herbario Azuay - Universidad del Azuay']],
-    'ogtwitter_title',
-  ];
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:description', 'content' => $global_desc]],
-    'ogtwitter_desc',
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['property' => 'og:url', 'content' => $canonical_url]],
+    'og:url',
   ];
 
-  $theme_logo = \Drupal::theme()->getActiveTheme()->getLogo();
-  $page['#attached']['html_head'][] = [
-    ['#tag' => 'meta', '#attributes' => ['property' => 'og:image', 'content' => $base_url . base_path() . $theme_logo]],
-    'ogimage',
+  if ($og_image) {
+    $attachments['#attached']['html_head'][] = [
+      ['#tag' => 'meta', '#attributes' => ['property' => 'og:image', 'content' => $og_image]],
+      'og:image',
+    ];
+    $attachments['#attached']['html_head'][] = [
+      ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:card', 'content' => 'summary_large_image']],
+      'twitter:card',
+    ];
+    $attachments['#attached']['html_head'][] = [
+      ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:image', 'content' => $og_image]],
+      'twitter:image',
+    ];
+  }
+  else {
+    $attachments['#attached']['html_head'][] = [
+      ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:card', 'content' => 'summary']],
+      'twitter:card',
+    ];
+  }
+
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:title', 'content' => $og_title]],
+    'twitter:title',
   ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'meta', '#attributes' => ['name' => 'twitter:description', 'content' => $meta_desc]],
+    'twitter:description',
+  ];
+  $attachments['#attached']['html_head'][] = [
+    ['#tag' => 'link', '#attributes' => ['rel' => 'canonical', 'href' => $canonical_url]],
+    'canonical',
+  ];
+
+  // Pasar el título dinámico a preprocess_html sin repetir la llamada a la API.
+  $title_cache = &drupal_static('muestras_plantas_dynamic_title');
+  $title_cache = $page_title;
+}
+
+function muestras_plantas_preprocess_html(&$variables) {
+  $page_title = drupal_static('muestras_plantas_dynamic_title');
+  if (!empty($page_title)) {
+    $variables['head_title'] = [$page_title];
+    $variables['head_title_array'] = [$page_title];
+  }
 }
