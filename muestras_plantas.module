@@ -181,9 +181,9 @@ function muestras_plantas_page_attachments_alter(array &$attachments) {
   // Eliminar cualquier tag previo que vayamos a sobreescribir (módulo Metatag u otros).
   $keys_to_remove = [
     'description',
-    'og:type', 'og:title', 'og:description', 'og:url', 'og:image',
+    'og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:site_name',
     'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image',
-    'canonical',
+    'canonical', 'canonical_url',
     // Claves de versiones anteriores de este hook
     'ogtype', 'ogtitle', 'ogdescription', 'ogurl', 'ogimage',
     'ogtwitter_card', 'ogtwitter_title', 'ogtwitter_desc', 'twitter_image',
