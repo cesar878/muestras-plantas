@@ -212,3 +212,36 @@
             </div>
         </div>
     </div>
+
+    {% if muestras_relacionadas is not empty %}
+        <div class="row mt-5" id="muestras-relacionadas">
+            <div class="col-lg-12">
+                <hr>
+            </div>
+            <div class="col-lg-12 mt-4">
+                <h4>También podría interesarte:</h4>
+                <p></p>
+            </div>
+            {% for muestra in muestras_relacionadas %}
+                <div class="col-lg-4">
+                    <table class="table table-striped table-hover">
+                        <tbody>
+                        <tr>
+                            <td>
+                                {% if muestra.foto %}
+                                    <a href="/muestras/{{ muestra.slug }}" class="d-block">
+                                        <img src="{{ muestra.foto }}" class="img-fluid pb-2" alt="{{ muestra.gen_nombre }} {{ muestra.esp_nombre }} {{ muestra.esp_determinador }}" onerror="this.onerror=null; this.src='/sites/herbario.uazuay.edu.ec/files/public/plant-demo.jpg'"/>
+                                    </a>
+                                {% endif %}
+                                <a href="/muestras/{{ muestra.slug }}">
+                                    <b>{{ muestra.gen_nombre }} {{ muestra.esp_nombre }} {{ muestra.esp_determinador }}</b>
+                                </a>
+                                <div class="text-small text-secondary">Familia: {{ muestra.fam_nombre }}</div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}

@@ -55,6 +55,56 @@ class MuestrasDetalleController extends ControllerBase
         return new RedirectResponse('/muestras/muestra-' . $name, 302);
     }
 
+    public function getRelatedMuestras($fam_nombre, $current_mue_id)
+    {
+        $related = [];
+
+        if (!$fam_nombre || strpos($fam_nombre, 'NA') !== false) {
+            return $related;
+        }
+
+        if (!function_exists('muestras_plantas_reponse')) {
+            return $related;
+        }
+
+        $url = 'https://herbario-admin.uazuay.edu.ec/api/muestras?query=' . urlencode($fam_nombre);
+        $response = muestras_plantas_reponse($url, 'GET');
+
+        if ($response) {
+            $result = json_decode($response);
+            if (!empty($result->data)) {
+                foreach ($result->data as $item) {
+                    if ((string) $item->mue_id === (string) $current_mue_id) {
+                        continue;
+                    }
+
+                    $foto = '';
+                    if (!empty($item->mue_fotos)) {
+                        $fotos = explode(',', $item->mue_fotos);
+                        $foto = trim($fotos[0]);
+                    }
+
+                    $related[] = [
+                        'mue_id' => $item->mue_id,
+                        'slug' => $this->generateSlug($item->gen_nombre, $item->esp_nombre, $item->fam_nombre) . '-' . $item->mue_id,
+                        'gen_nombre' => $item->gen_nombre,
+                        'esp_nombre' => $item->esp_nombre,
+                        'esp_determinador' => $item->esp_determinador ?? '',
+                        'fam_nombre' => $item->fam_nombre,
+                        'foto' => $foto,
+                    ];
+                }
+            }
+        }
+
+        if (!empty($related)) {
+            shuffle($related);
+            $related = array_slice($related, 0, 3);
+        }
+
+        return $related;
+    }
+
     public function getList($mue_slug)
     {
         preg_match('/-(\d+)$/', $mue_slug, $matches);
@@ -62,6 +112,7 @@ class MuestrasDetalleController extends ControllerBase
 
         $data = array();
         $response = $data = $result = null;
+        $muestras_relacionadas = [];
 
         if (function_exists('muestras_plantas_reponse')) {
             $response = muestras_plantas_reponse('https://herbario-admin.uazuay.edu.ec/api/muestras/detalle/?muestra_id='.$name, 'GET');
@@ -93,6 +144,7 @@ class MuestrasDetalleController extends ControllerBase
             $generoespecie = $result->data[0]->generoespecie;
             $usos = $result->data[0]->usos;
             $mue_fotos[] = explode( ',',$result->data[0]->mue_fotos);
+            $muestras_relacionadas = $this->getRelatedMuestras($fam_nombre, $mue_id);
         
            
         }
@@ -125,6 +177,7 @@ class MuestrasDetalleController extends ControllerBase
             '#usos' => $usos,
             '#comun' => $mue_comun,
             '#mue_fotos' => $mue_fotos,
+            '#muestras_relacionadas' => $muestras_relacionadas,
 
         ];
     }

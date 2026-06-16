@@ -20,7 +20,7 @@ function muestras_plantas_theme($existing, $type, $theme, $path) {
                       'mue_longitud' => '','mue_estado_registro' => '','mue_altitud' => '','mue_observaciones' => '',
                       'gen_nombre' => '','fam_nombre' => '','gru_nombre' => '','esp_nombre' => '',
                       'esp_determinador' => '','ame_amenaza' => '','ubicacion' => '','generoespecie' => '',
-                      'gen_nombre' => '','usos' => '','comun' => '','mue_fotos' => []],
+                      'gen_nombre' => '','usos' => '','comun' => '','mue_fotos' => [],'muestras_relacionadas' => []],
     ]
   ];
   
