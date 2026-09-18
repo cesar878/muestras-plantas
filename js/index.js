@@ -21,19 +21,6 @@ new Vue({
     },
     splitJoin(theText){
       return (theText|| "").split(',');
-    },
-    muestraSlug(muestra){
-      let name = '';
-      if (!muestra.gen_nombre || muestra.gen_nombre.includes('NA')) {
-        name = muestra.fam_nombre || '';
-      } else {
-        name = muestra.gen_nombre;
-        if (muestra.esp_nombre && !muestra.esp_nombre.includes('NA')) {
-          name += ' ' + muestra.esp_nombre;
-        }
-      }
-      const slug = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'muestra';
-      return slug + '-' + muestra.mue_id;
     }
   }
 })

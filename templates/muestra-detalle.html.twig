@@ -229,11 +229,11 @@
                         <tr>
                             <td>
                                 {#{% if muestra.foto %}
-                                    <a href="/muestras/{{ muestra.slug }}" class="d-block">
+                                    <a href="/muestras/detalle/{{ muestra.mue_id }}/" class="d-block">
                                         <img src="{{ muestra.foto }}" class="img-fluid pb-2" alt="{{ muestra.gen_nombre }} {{ muestra.esp_nombre }} {{ muestra.esp_determinador }}" onerror="this.onerror=null; this.src='/sites/herbario.uazuay.edu.ec/files/public/plant-demo.jpg'"/>
                                     </a>
                                 {% endif %}#}
-                                <a href="/muestras/{{ muestra.slug }}">
+                                <a href="/muestras/detalle/{{ muestra.mue_id }}/">
                                     <b>{{ muestra.gen_nombre }} {{ muestra.esp_nombre }} {{ muestra.esp_determinador }}</b>
                                 </a>
                                 <div class="text-small text-secondary">Familia: {{ muestra.fam_nombre }}</div>

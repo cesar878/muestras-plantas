@@ -16,14 +16,14 @@
                </div>
                <div class="d-flex mb-4 mt-3 bg-white pt-3" v-for="muestra in muestras">
                   <div class="col-lg-2 teaser-img">
-                     <a v-bind:href="'/muestras/'+ muestraSlug(muestra)">
+                     <a v-bind:href="'/muestras/detalle/' + muestra.mue_id + '/'">
                      <img v-for="(tag,index) in splitJoin(muestra.mue_fotos).slice(0, 1)" v-bind:src="tag" class="img-fluid" :alt="muestra.gen_nombre + ' ' + muestra.esp_nombre+ ' ' +muestra.esp_determinador" onerror="this.onerror=null; this.src='/sites/herbario.uazuay.edu.ec/files/public/plant-demo.jpg'"/>
                      </a>
                   </div>
                   <div class="col-lg-10">
                      <div class="row">
                         <div class="col-12 highlight pt-2 pb-2">
-                           <a v-bind:href="'/muestras/'+ muestraSlug(muestra)">
+                           <a v-bind:href="'/muestras/detalle/' + muestra.mue_id + '/'">
                               <h2 class="h6 title-muestra">{/ muestra.gen_nombre /} {/ muestra.esp_nombre /} {/
                                  muestra.esp_determinador /}
                               </h2>

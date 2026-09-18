@@ -112,14 +112,12 @@ function muestras_plantas_reponse($url, $method = 'GET', $params = array()) {
       }
 
 function muestras_plantas_page_attachments_alter(array &$attachments) {
-  if (\Drupal::routeMatch()->getRouteName() !== 'muestras_plantas.detalle_slug') {
+  if (\Drupal::routeMatch()->getRouteName() !== 'muestras_plantas.detalle') {
     return;
   }
 
   $base_url = \Drupal::request()->getSchemeAndHttpHost();
-  $mue_slug = \Drupal::routeMatch()->getParameter('mue_slug');
-  preg_match('/-(\d+)$/', $mue_slug, $slug_matches);
-  $mue_id = $slug_matches[1] ?? null;
+  $mue_id = \Drupal::routeMatch()->getParameter('name');
 
   if (!$mue_id || !function_exists('muestras_plantas_reponse')) {
     return;
@@ -159,7 +157,7 @@ function muestras_plantas_page_attachments_alter(array &$attachments) {
   $fam_nombre    = isset($d->fam_nombre) ? $d->fam_nombre : '';
   $lugar         = isset($d->mue_lugar_especifico) ? $d->mue_lugar_especifico : '';
   $altitud       = isset($d->mue_altitud) ? $d->mue_altitud : '';
-  $canonical_url = $base_url . '/muestras/' . $mue_slug;
+  $canonical_url = $base_url . '/muestras/detalle/' . $mue_id . '/';
   $page_title    = $scientific_name . ($fam_nombre ? ' | Familia ' . $fam_nombre : '') . ' | Herbario Azuay';
   $og_title      = $scientific_name . ' — Herbario Azuay';
 
