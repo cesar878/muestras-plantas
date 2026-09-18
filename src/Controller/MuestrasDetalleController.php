@@ -24,14 +24,35 @@ class MuestrasDetalleController extends ControllerBase
    
     
 
-    /**
-     * Redirige las URLs anteriores (/muestras/{id} y /muestras/{slug}-{id})
-     * a /muestras/detalle/{id}/.
-     */
-    public function redirectToDetalle($mue_slug)
+    public function generateSlug($gen_nombre, $esp_nombre, $fam_nombre = '')
     {
-        preg_match('/(\d+)$/', $mue_slug, $matches);
-        return new RedirectResponse('/muestras/detalle/' . $matches[1] . '/', 301);
+        if (!$gen_nombre || strpos($gen_nombre, 'NA') !== false) {
+            $name = trim($fam_nombre);
+        } else {
+            $name = $gen_nombre;
+            if ($esp_nombre && strpos($esp_nombre, 'NA') === false) {
+                $name .= ' ' . $esp_nombre;
+            }
+        }
+        $name = mb_strtolower(trim($name));
+        $name = preg_replace('/[^a-z0-9\s]/u', '', $name);
+        $name = preg_replace('/\s+/', '-', $name);
+        return trim($name, '-') ?: 'muestra';
+    }
+
+    public function redirectToSlug($name)
+    {
+        if (function_exists('muestras_plantas_reponse')) {
+            $response = muestras_plantas_reponse('https://herbario-admin.uazuay.edu.ec/api/muestras/detalle?muestra_id=' . $name, 'GET');
+            if ($response) {
+                $result = json_decode($response);
+                if (!empty($result->data[0])) {
+                    $slug = $this->generateSlug($result->data[0]->gen_nombre, $result->data[0]->esp_nombre, $result->data[0]->fam_nombre);
+                    return new RedirectResponse('/muestras/' . $slug . '-' . $name, 301);
+                }
+            }
+        }
+        return new RedirectResponse('/muestras/muestra-' . $name, 302);
     }
 
     public function getRelatedMuestras($gen_nombre, $fam_nombre, $current_mue_id)
@@ -67,6 +88,7 @@ class MuestrasDetalleController extends ControllerBase
 
                     $related[] = [
                         'mue_id' => $item->mue_id,
+                        'slug' => $this->generateSlug($item->gen_nombre, $item->esp_nombre, $item->fam_nombre) . '-' . $item->mue_id,
                         'gen_nombre' => $item->gen_nombre,
                         'esp_nombre' => $item->esp_nombre,
                         'esp_determinador' => $item->esp_determinador ?? '',
@@ -85,14 +107,17 @@ class MuestrasDetalleController extends ControllerBase
         return $related;
     }
 
-    public function getList($name)
+    public function getList($mue_slug)
     {
+        preg_match('/-(\d+)$/', $mue_slug, $matches);
+        $name = $matches[1] ?? $mue_slug;
+
         $data = array();
         $response = $data = $result = null;
         $muestras_relacionadas = [];
 
         if (function_exists('muestras_plantas_reponse')) {
-            $response = muestras_plantas_reponse('https://herbario-admin.uazuay.edu.ec/api/muestras/detalle/?muestra_id='.$name, 'GET');
+            $response = muestras_plantas_reponse('https://herbario-admin.uazuay.edu.ec/api/muestras/detalle?muestra_id='.$name, 'GET');
         }
 
 
